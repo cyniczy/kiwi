@@ -15,7 +15,6 @@ Get the latest version from the **[Releases page](https://github.com/cyniczy/kiw
 | Windows 10 or 11 (64-bit) | `Kiwi-1.0.0-Setup-x64.exe` |
 | Mac with Apple Silicon (M1 or newer), macOS 13 or later | `Kiwi-1.0.0-macOS-arm64.dmg` |
 
-Intel Macs are not supported yet.
 
 ## Install
 
