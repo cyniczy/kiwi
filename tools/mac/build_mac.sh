@@ -149,20 +149,22 @@ verify_arm64_tree "${CEF_ROOT}/Release" "CEF Release"
 # ------------------------------------------------------------- 4. Build
 
 step "Building Kiwi.app (Release, arm64)"
+# Assemble Kiwi.app from scratch every time. Copying the CEF framework over an
+# existing copy (as happens after a relink) nests its symlinks
+# (Versions/A/A, Resources/Resources, ...), which breaks code signing. Only
+# the bundle is removed; compiled objects are kept, so this costs a relink.
+# This must come before the configure step: CMake writes Kiwi.app's
+# Info.plist when it configures, not when it builds.
+if [[ -d "${APP}" ]]; then
+  info "Removing the previous Kiwi.app"
+  rm -rf "${APP}"
+fi
 cmake -S "${SRC}" -B "${BUILD}" -G "${GENERATOR}" \
   -DCMAKE_BUILD_TYPE=Release \
   -DPROJECT_ARCH="${ARCH}" \
   -DCMAKE_OSX_ARCHITECTURES="${ARCH}" \
   -DCEF_ROOT="${CEF_ROOT}" \
   -DKIWI_BUNDLE_ID="${BUNDLE_ID}"
-# Assemble Kiwi.app from scratch every time. Copying the CEF framework over an
-# existing copy (as happens after a relink) nests its symlinks
-# (Versions/A/A, Resources/Resources, ...), which breaks code signing. Only
-# the bundle is removed; compiled objects are kept, so this costs a relink.
-if [[ -d "${APP}" ]]; then
-  info "Removing the previous Kiwi.app"
-  rm -rf "${APP}"
-fi
 cmake --build "${BUILD}" --config Release --parallel
 
 [[ -d "${APP}" ]] || fail "Build finished but ${APP} is missing."
@@ -170,6 +172,14 @@ cmake --build "${BUILD}" --config Release --parallel
 # Fresh UI copy (the bundle may predate UI-only edits).
 rm -rf "${APP}/Contents/Resources/ui"
 cp -R "${SRC}/ui" "${APP}/Contents/Resources/ui"
+
+# License notices that must ship with the app: CEF (BSD) and Chromium's
+# third-party credits, as in the Windows installer's "licenses" folder.
+LICENSES="${APP}/Contents/Resources/licenses"
+rm -rf "${LICENSES}"
+mkdir -p "${LICENSES}"
+cp "${CEF_ROOT}/LICENSE.txt" "${LICENSES}/CEF-LICENSE.txt"
+cp "${CEF_ROOT}/CREDITS.html" "${LICENSES}/Chromium-CREDITS.html"
 
 # Nothing from a development profile or build machine belongs in the app.
 find "${APP}" \( -name '.DS_Store' -o -name '*.log' \) -delete
@@ -188,6 +198,10 @@ done
   fail "Missing Chromium Embedded Framework.framework"
 [[ -f "${APP}/Contents/Resources/ui/index.html" ]] || fail "Missing UI files"
 [[ -f "${APP}/Contents/Resources/kiwi.icns" ]] || fail "Missing kiwi.icns"
+[[ "$(plutil -extract CFBundleIdentifier raw "${APP}/Contents/Info.plist" 2>/dev/null)" == "${BUNDLE_ID}" ]] ||
+  fail "Missing or wrong Contents/Info.plist (expected bundle id ${BUNDLE_ID})"
+[[ -s "${LICENSES}/CEF-LICENSE.txt" && -s "${LICENSES}/Chromium-CREDITS.html" ]] ||
+  fail "Missing license notices"
 info "Bundle layout: OK"
 
 if strings "${APP}/Contents/MacOS/Kiwi" | grep -qF "${ROOT}"; then
@@ -259,6 +273,8 @@ fi
 
 (cd "${RELEASE}" && shasum -a 256 "$(basename "${DMG}")" > SHA256SUMS-macOS.txt)
 cp "${SCRIPT_DIR}/README-macOS.txt" "${RELEASE}/README-macOS.txt"
+rm -rf "${RELEASE}/licenses"
+cp -R "${LICENSES}" "${RELEASE}/licenses"
 
 step "Done"
 info "App:       ${APP}"

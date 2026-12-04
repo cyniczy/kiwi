@@ -44,9 +44,17 @@ Keyboard shortcuts
   Cmd+R            Reload
   Cmd+[ / Cmd+]    Back / Forward
   Cmd+Shift+[ / ]  Previous / next tab   (also Ctrl+Tab / Ctrl+Shift+Tab)
+  Ctrl+Cmd+F       Enter / exit full screen
   Cmd+Q            Quit
 
 Uninstalling
 ------------
 Drag Kiwi from Applications to the Bin. To also delete your browsing data,
 delete the folder ~/Library/Application Support/Kiwi.
+
+Licenses
+--------
+Kiwi includes the Chromium Embedded Framework (BSD license) and Chromium and
+its third-party components. Their notices are inside the app: right-click
+Kiwi in Applications, choose Show Package Contents, then open
+Contents/Resources/licenses (CEF-LICENSE.txt and Chromium-CREDITS.html).
