@@ -2,7 +2,7 @@
 
 **A small, fast web browser for Windows and macOS, built on Chromium.**
 
-Kiwi keeps everything in one compact row (back, forward, reload, the address bar, your tabs and a menu) and gives the rest of the window to the web page. It runs on the Chromium Embedded Framework (CEF), so pages work the way they do in Chrome, with Chromium's sandbox and site isolation switched on.
+Kiwi keeps everything in one compact row (back, forward, reload, the address bar, your tabs and a menu) and gives the rest of the window to the web page. It runs on the Chromium Embedded Framework (CEF), so pages work the way they do in Chrome, with Chromium's sandbox and site isolation switched on. yes its ai coded and also it takes up significantly less ram than other browsers
 
 ![Kiwi on macOS: one compact toolbar row above the web page](docs/kiwi-macos.jpg)
 
