@@ -1,0 +1,42 @@
+Kiwi {VERSION} - release notes ({DATE})
+==========================================
+
+First public release.
+
+Engine
+- Chromium Embedded Framework {CEF}.
+- Chromium's multi-process architecture, Site Isolation and sandbox are
+  enabled.
+
+Browser
+- Compact one-row toolbar: back, forward, reload, address bar, tabs, new tab,
+  menu. Frosted-glass dark theme with rounded (squircle) tabs.
+- Address bar takes web addresses or search terms (Google), shows the address
+  of the selected tab and navigates only that tab.
+- Tabs show favicon, title and a close button; they shrink as more open and
+  scroll sideways past their minimum width. Middle-click closes a tab.
+- Links that open new windows open as tabs.
+- Starting Kiwi while it is already running opens a new tab in the running
+  window.
+
+Memory and speed
+- Memory Saver with Balanced (default), Maximum and Off modes, switchable
+  from the menu and stored in %LOCALAPPDATA%\Kiwi\User Data\kiwi_settings.json.
+  Background tabs are paused (scripts and timers stop) and later released
+  (their process ends); released tabs reload at the same scroll position.
+  Tabs playing sound or with unsaved typed text are left alone. If Windows
+  runs low on memory, the least recently used background tab is released
+  early.
+- Toolbar updates are batched to one per frame.
+
+Privacy
+- Each Windows user gets a separate profile in %LOCALAPPDATA%\Kiwi\User Data,
+  created on first run. The installer contains no browsing data.
+- Diagnostic logging is limited to warnings and errors and written to the
+  user's own profile (kiwi_debug.log), never to the program folder.
+
+Known limitations
+- Released (Memory Saver) tabs keep their address and scroll position but not
+  their back/forward history.
+- No bookmarks, password saving, extensions or file downloads yet.
+- The installer is not code-signed (SmartScreen may warn on first run).

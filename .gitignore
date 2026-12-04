@@ -11,6 +11,11 @@ out-mac/
 build/
 release/
 
+# Performance benchmark runs (Windows): a copy of an old build and raw
+# measurements. Only the written report is tracked.
+bench/*
+!bench/PERFORMANCE_REPORT.md
+
 # Windows build and IDE leftovers
 .vs/
 *.user
