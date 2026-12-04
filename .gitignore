@@ -1,0 +1,27 @@
+# Kiwi: only source code and build scripts are tracked.
+
+# CEF binary distributions (hundreds of MB; the build scripts download them)
+cef_binary_*/
+cef_binary_*.tar.bz2
+cef_binary_*.tar.bz2.part
+
+# Build output
+out/
+out-mac/
+build/
+release/
+
+# Windows build and IDE leftovers
+.vs/
+*.user
+*.aps
+*.opensdf
+*.sdf
+*.VC.db
+*.VC.opendb
+
+# macOS and editor leftovers
+.DS_Store
+.idea/
+.vscode/
+*.swp

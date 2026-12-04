@@ -1,0 +1,21 @@
+// Kiwi - resources compiled into Kiwi.dll (the browser code).
+
+#include <windows.h>
+
+#include "resource.h"
+
+LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_US
+
+IDI_KIWI ICON "kiwi.ico"
+
+// Window and taskbar icon images (loaded by BrowserWindow at runtime).
+IDR_KIWI_PNG_16 RCDATA "kiwi-16.png"
+IDR_KIWI_PNG_32 RCDATA "kiwi-32.png"
+IDR_KIWI_PNG_48 RCDATA "kiwi-48.png"
+IDR_KIWI_PNG_64 RCDATA "kiwi-64.png"
+
+#define KIWI_FILE_DESCRIPTION "Kiwi Browser Core"
+#define KIWI_INTERNAL_NAME "Kiwi"
+#define KIWI_ORIGINAL_FILENAME "Kiwi.dll"
+#define KIWI_FILE_TYPE VFT_DLL
+#include "kiwi_version.rc"

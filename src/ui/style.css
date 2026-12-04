@@ -1,0 +1,326 @@
+/* Kiwi UI strip - one compact row of frosted glass, dark. */
+
+:root {
+  --ui-height: 46px;          /* keep in sync with kUiHeight (browser_window.cc) */
+  --frame: #0f0f10;          /* keep in sync with kFrameColor */
+
+  --glass: rgba(255, 255, 255, 0.055);
+  --glass-hover: rgba(255, 255, 255, 0.085);
+  --glass-strong: rgba(255, 255, 255, 0.11);
+  --edge: rgba(255, 255, 255, 0.09);
+  --edge-strong: rgba(255, 255, 255, 0.16);
+  --highlight: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+
+  --text: rgba(255, 255, 255, 0.92);
+  --text-dim: rgba(255, 255, 255, 0.55);
+  --text-faint: rgba(255, 255, 255, 0.34);
+  --accent: rgba(255, 255, 255, 0.85);
+
+  --r-sm: 9px;
+  --r-md: 11px;
+
+  --control-h: 32px;
+  /* The glass sits over a static backdrop, so the blur is only recomputed
+     when the strip itself repaints (hover, tab changes), never per frame. */
+  --blur: blur(18px) saturate(160%);
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Squircle corners where the engine supports them. */
+@supports (corner-shape: squircle) {
+  :root { --r-sm: 12px; --r-md: 15px; }
+  .tab, .icon-btn, .omnibox, .tab-close { corner-shape: squircle; }
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: var(--ui-height);
+  overflow: hidden;
+  color: var(--text);
+  font: 12.5px/1 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  cursor: default;
+}
+
+/* Only the root gets a background; a body background would paint over the
+   z-index:-1 backdrop below. */
+html { background: var(--frame); }
+
+/* Soft, static color field behind the glass (what the blur picks up). */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(520px 90px at 22% -30%, rgba(255, 255, 255, 0.06), transparent 72%),
+    radial-gradient(520px 90px at 80% -30%, rgba(255, 255, 255, 0.04), transparent 72%),
+    linear-gradient(180deg, #161618 0%, var(--frame) 100%);
+}
+
+svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  background: none;
+  padding: 0;
+}
+
+/* --------------------------------------------------------------------- Row */
+
+.bar {
+  height: var(--ui-height);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 6px 0 8px;
+  -webkit-app-region: drag;   /* gaps drag the window; controls opt out */
+}
+
+.nav { display: flex; gap: 2px; flex: none; margin-right: 2px; }
+
+/* ------------------------------------------------------------- Icon buttons */
+
+.icon-btn {
+  -webkit-app-region: no-drag;
+  width: var(--control-h);
+  height: var(--control-h);
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: var(--r-sm);
+  color: var(--text-dim);
+  transition: background 120ms var(--ease), color 120ms var(--ease);
+}
+
+.icon-btn:hover { background: var(--glass-hover); color: var(--text); }
+.icon-btn:active { background: var(--glass-strong); }
+.icon-btn:disabled { color: var(--text-faint); opacity: 0.5; background: none; }
+
+/* Kiwi's own window controls (Windows, Linux). macOS uses native traffic
+   lights instead - see platform-mac.css. */
+.window-controls { display: flex; gap: 0; flex: none; margin-left: 2px; }
+.win-btn { width: 34px; height: 30px; }
+.win-btn svg { width: 15px; height: 15px; stroke-width: 1.3; }
+.win-close:hover { background: rgba(232, 72, 85, 0.85); color: #fff; }
+
+.ico-restore, .maximized .ico-max { display: none; }
+.maximized .ico-restore { display: block; }
+
+.ico-stop, .loading .ico-reload { display: none; }
+.loading .ico-stop { display: block; }
+
+/* -------------------------------------------------------------- Address bar */
+
+/* The address bar and the tab area share the row: both grow, the address
+   bar is capped so tabs get the larger share, and both keep a usable
+   minimum. */
+.omnibox {
+  -webkit-app-region: no-drag;
+  position: relative;
+  flex: 1 1 0;
+  min-width: 170px;
+  max-width: 560px;
+  height: var(--control-h);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px 0 10px;
+  border-radius: var(--r-md);
+  background: rgba(255, 255, 255, 0.10);
+  border: 1px solid var(--edge);
+  box-shadow: var(--highlight);
+  backdrop-filter: var(--blur);
+  transition: background 120ms var(--ease), border-color 120ms var(--ease);
+}
+
+/* Many tabs: the address bar gives up part of its share (never below its
+   minimum) so tabs keep their favicons readable for longer. */
+.bar.crowded .omnibox { flex: 0 1 300px; }
+
+.omnibox:hover { background: rgba(255, 255, 255, 0.125); }
+
+.omnibox:focus-within {
+  background: rgba(255, 255, 255, 0.13);
+  border-color: var(--edge-strong);
+  box-shadow: var(--highlight), 0 0 0 3px rgba(255, 255, 255, 0.05);
+}
+
+.omni-icon { display: grid; place-items: center; color: var(--text-dim); }
+.omni-icon svg { width: 14px; height: 14px; }
+.ico-search { display: none; }
+.omnibox:focus-within .ico-search, .omnibox.empty .ico-search { display: block; }
+.omnibox:focus-within .ico-globe, .omnibox.empty .ico-globe { display: none; }
+
+#address {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--text);
+  font: 13px/1 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  letter-spacing: 0.1px;
+  user-select: text;
+  cursor: text;
+}
+
+#address::placeholder { color: var(--text-faint); }
+#address::selection { background: rgba(255, 255, 255, 0.22); }
+
+/* Clean domain-first display shown while the bar is not being edited. */
+.omni-display {
+  position: absolute;
+  left: 32px;
+  right: 12px;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  pointer-events: none;
+  color: var(--text-faint);
+  mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent);
+}
+
+.omni-display .host { color: var(--text); }
+.omnibox.show-display #address { color: transparent; }
+.omnibox:not(.show-display) .omni-display { display: none; }
+
+/* --------------------------------------------------------------------- Tabs */
+
+.tab-area {
+  flex: 1.35 1 0;
+  min-width: 110px;
+  height: 100%;
+  display: flex;
+  align-items: center;
+}
+
+/* Tabs shrink like Chrome's: each wants 220px and gives way down to its
+   minimum; past that the strip scrolls sideways instead of overlapping. */
+.tabs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 0 1 auto;
+  min-width: 0;
+  height: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+.tabs::-webkit-scrollbar { display: none; }
+
+/* Fade the edge the strip can scroll towards. */
+.tabs.more-left { mask-image: linear-gradient(90deg, transparent, #000 22px); }
+.tabs.more-right { mask-image: linear-gradient(90deg, #000 calc(100% - 22px), transparent); }
+.tabs.more-left.more-right {
+  mask-image: linear-gradient(90deg, transparent, #000 22px, #000 calc(100% - 22px), transparent);
+}
+
+.drag-space { flex: 1 1 0; min-width: 8px; height: 100%; }
+
+.tab {
+  -webkit-app-region: no-drag;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  /* An explicit width (not flex-basis) so the scrolling strip's intrinsic
+     size counts each tab at 220px. */
+  width: 220px;
+  flex: 0 1 auto;
+  min-width: 64px;
+  height: var(--control-h);
+  padding: 0 5px 0 11px;
+  border-radius: var(--r-md);
+  border: 1px solid transparent;
+  color: var(--text-dim);
+  transition: background 120ms var(--ease), color 120ms var(--ease),
+              border-color 120ms var(--ease);
+}
+
+.tab:hover { background: var(--glass); color: var(--text); }
+
+/* Active: an outlined, faintly lit glass card - clearly selected, not bright. */
+.tab.active {
+  background: rgba(255, 255, 255, 0.045);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: var(--text);
+  box-shadow: var(--highlight);
+  backdrop-filter: var(--blur);
+}
+
+.tab-icon {
+  width: 16px;
+  height: 16px;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+.tab-icon img { width: 16px; height: 16px; border-radius: 4px; }
+.tab-icon svg { width: 14px; height: 14px; opacity: 0.7; }
+
+/* Released by Memory Saver; reloads when selected. */
+.tab.sleeping:not(.active) .tab-icon { opacity: 0.45; filter: grayscale(1); }
+.tab.sleeping:not(.active) .tab-title { opacity: 0.7; }
+
+.spinner {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  border: 1.6px solid rgba(255, 255, 255, 0.16);
+  border-top-color: var(--accent);
+  animation: spin 700ms linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.tab-title {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  line-height: 16px;
+  /* Fade long titles instead of an ellipsis. */
+  mask-image: linear-gradient(90deg, #000 calc(100% - 18px), transparent);
+}
+
+.tab-close {
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: 7px;
+  color: var(--text-dim);
+  opacity: 0;
+  transition: opacity 120ms, background 120ms, color 120ms;
+}
+
+.tab-close svg { width: 12px; height: 12px; stroke-width: 1.7; }
+.tab:hover .tab-close, .tab.active .tab-close { opacity: 1; }
+.tab-close:hover { background: var(--glass-strong); color: var(--text); }
+
+/* Narrow tabs: favicon (+ close on the active or hovered tab), no title. */
+.tab.narrow { padding: 0 4px; justify-content: center; gap: 4px; }
+.tab.narrow .tab-title { display: none; }
+.tab.narrow:not(.active):not(:hover) .tab-close { display: none; }

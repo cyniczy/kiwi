@@ -1,0 +1,20 @@
+// Kiwi - icon and version info for Kiwi.exe.
+//
+// Kiwi.exe is CEF's sandbox launcher (bootstrap.exe). These resources are
+// compiled into the kiwi_brand_exe build tool, which writes them into
+// Kiwi.exe after every build, replacing the launcher's own icon and
+// "CEF Bootstrap Application" version info.
+
+#include <windows.h>
+
+#include "resource.h"
+
+LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_US
+
+IDI_KIWI ICON "kiwi.ico"
+
+#define KIWI_FILE_DESCRIPTION "Kiwi"
+#define KIWI_INTERNAL_NAME "Kiwi"
+#define KIWI_ORIGINAL_FILENAME "Kiwi.exe"
+#define KIWI_FILE_TYPE VFT_APP
+#include "kiwi_version.rc"

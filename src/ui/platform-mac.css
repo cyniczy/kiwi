@@ -1,0 +1,182 @@
+/* Kiwi UI strip - macOS treatment: native traffic lights and an extra-glossy,
+   liquid-glass look. Every rule is scoped to html.platform-mac (set in
+   index.html), so Windows and Linux are unaffected.
+
+   Performance: the strip is one small (46px) web view that only repaints
+   when its state changes. The backdrop below is static, glass blur is used on
+   the same two surfaces as on Windows (address bar, selected tab), highlights
+   are plain gradients, and the only motion is short opacity/transform
+   transitions that the compositor runs on the GPU. Nothing animates while
+   idle. */
+
+html.platform-mac {
+  --glass: rgba(255, 255, 255, 0.07);
+  --glass-hover: rgba(255, 255, 255, 0.10);
+  --glass-strong: rgba(255, 255, 255, 0.14);
+  --edge: rgba(255, 255, 255, 0.11);
+  --edge-strong: rgba(255, 255, 255, 0.20);
+
+  /* Liquid glass: a lit top edge, a soft inner shade at the bottom, and a
+     floating shadow underneath. */
+  --mac-fill: linear-gradient(180deg, rgba(255, 255, 255, 0.19) 0%,
+                                       rgba(255, 255, 255, 0.075) 55%,
+                                       rgba(255, 255, 255, 0.10) 100%);
+  --mac-fill-hover: linear-gradient(180deg, rgba(255, 255, 255, 0.23) 0%,
+                                             rgba(255, 255, 255, 0.10) 55%,
+                                             rgba(255, 255, 255, 0.13) 100%);
+  --mac-rim: inset 0 1px 0 rgba(255, 255, 255, 0.34),
+             inset 0 0 0 0.5px rgba(255, 255, 255, 0.06),
+             inset 0 -1px 0 rgba(0, 0, 0, 0.28);
+  --mac-float: 0 8px 18px -8px rgba(0, 0, 0, 0.75),
+               0 1px 2px rgba(0, 0, 0, 0.4);
+  /* Specular sheen across the top half, like light on curved glass. */
+  --mac-gloss: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%,
+                                       rgba(255, 255, 255, 0.05) 46%,
+                                       transparent 50%),
+               radial-gradient(70% 90% at 22% -30%,
+                               rgba(255, 255, 255, 0.20), transparent 70%);
+  --mac-accent: rgba(150, 205, 110, 0.32);   /* kiwi green, for focus */
+
+  --blur: blur(24px) saturate(180%);
+  --r-sm: 10px;
+  --r-md: 13px;
+  --ease: cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+html.platform-mac,
+html.platform-mac body {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+}
+
+/* Squircles: continuous corners, like macOS controls. */
+@supports (corner-shape: squircle) {
+  html.platform-mac { --r-sm: 13px; --r-md: 17px; }
+}
+
+/* Richer static color field for the glass to frost: soft kiwi-green and
+   cool light, fading into the window color at the bottom so the strip meets
+   the content area without a seam. */
+html.platform-mac .backdrop {
+  background:
+    radial-gradient(420px 120px at 14% -35%, rgba(150, 205, 110, 0.20), transparent 70%),
+    radial-gradient(460px 110px at 55% -50%, rgba(205, 160, 95, 0.10), transparent 72%),
+    radial-gradient(520px 120px at 92% -40%, rgba(125, 150, 255, 0.12), transparent 72%),
+    linear-gradient(180deg, #1c1c20 0%, var(--frame) 100%);
+}
+
+/* --------------------------------------------------- Native window controls */
+
+/* The red/yellow/green buttons are drawn by macOS at the left, vertically
+   centred in the bar (see GetTitlebarHeight in browser_window.cc). Keep that
+   area clear and draggable; Kiwi's own buttons are not used on macOS. */
+html.platform-mac .bar {
+  padding-left: 78px;
+  padding-right: 10px;
+  gap: 7px;
+}
+html.platform-mac .window-controls { display: none; }
+
+/* Fullscreen: macOS hides the traffic lights, so reclaim the space. */
+html.platform-mac.fullscreen .bar { padding-left: 10px; }
+
+/* Unfocused window: dim the controls a little, as native apps do. */
+html.platform-mac .bar > * { transition: opacity 200ms var(--ease); }
+html.platform-mac.inactive .bar > * { opacity: 0.6; }
+
+/* ------------------------------------------------------------- Icon buttons */
+
+html.platform-mac .icon-btn {
+  transition: background 160ms var(--ease), color 160ms var(--ease),
+              box-shadow 160ms var(--ease), transform 120ms var(--ease);
+}
+html.platform-mac .icon-btn:hover {
+  background: var(--mac-fill);
+  box-shadow: var(--mac-rim);
+}
+html.platform-mac .icon-btn:active { transform: scale(0.94); }
+html.platform-mac .icon-btn:disabled {
+  background: none;
+  box-shadow: none;
+  transform: none;
+}
+
+/* -------------------------------------------------- Floating address bar */
+
+html.platform-mac .omnibox {
+  isolation: isolate;                 /* keeps the gloss layer inside */
+  background: var(--mac-fill);
+  border-color: var(--edge);
+  box-shadow: var(--mac-rim), var(--mac-float);
+  transition: background 160ms var(--ease), border-color 160ms var(--ease),
+              box-shadow 200ms var(--ease);
+}
+html.platform-mac .omnibox::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--mac-gloss);
+  pointer-events: none;
+}
+html.platform-mac .omnibox:hover { background: var(--mac-fill-hover); }
+html.platform-mac .omnibox:focus-within {
+  background: var(--mac-fill-hover);
+  border-color: var(--edge-strong);
+  box-shadow: var(--mac-rim), var(--mac-float), 0 0 0 3px var(--mac-accent);
+}
+
+html.platform-mac #address,
+html.platform-mac .omni-display {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+}
+
+/* --------------------------------------------------------------------- Tabs */
+
+html.platform-mac .tabs { gap: 5px; padding: 0 2px; }
+
+html.platform-mac .tab {
+  transition: background 160ms var(--ease), color 160ms var(--ease),
+              border-color 160ms var(--ease), box-shadow 200ms var(--ease);
+}
+html.platform-mac .tab:hover:not(.active) {
+  background: var(--glass);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* Selected tab: a lit glass card, a step quieter than the address bar. */
+html.platform-mac .tab.active {
+  isolation: isolate;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.15) 0%,
+                                       rgba(255, 255, 255, 0.06) 55%,
+                                       rgba(255, 255, 255, 0.08) 100%);
+  border-color: rgba(255, 255, 255, 0.15);
+  box-shadow: var(--mac-rim), 0 6px 14px -7px rgba(0, 0, 0, 0.7);
+}
+html.platform-mac .tab.active::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--mac-gloss);
+  opacity: 0.75;
+  pointer-events: none;
+}
+
+html.platform-mac .tab-close { border-radius: 50%; }
+html.platform-mac .tab-close:hover {
+  background: var(--mac-fill-hover);
+  box-shadow: var(--mac-rim);
+}
+
+/* A new tab fades in (one short, one-time animation). */
+html.platform-mac .tab { animation: kiwi-tab-in 180ms var(--ease); }
+@keyframes kiwi-tab-in {
+  from { opacity: 0; transform: scale(0.96); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.platform-mac .tab { animation: none; }
+  html.platform-mac .icon-btn:active { transform: none; }
+}

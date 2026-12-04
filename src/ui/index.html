@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Kiwi</title>
+  <script>
+    // Tag the page with its platform before the first paint, so each OS gets
+    // its own window controls and styling with no flash:
+    //   platform-win   - Kiwi's own minimize/maximize/close (style.css)
+    //   platform-mac   - native traffic lights + glossy look (platform-mac.css)
+    //   platform-linux - Kiwi's own controls for now (room for platform-linux.css)
+    (function () {
+      var p = navigator.platform || '';
+      var name = /^Mac/.test(p) ? 'mac' : /^Linux/.test(p) ? 'linux' : 'win';
+      document.documentElement.classList.add('platform-' + name);
+    })();
+  </script>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="platform-mac.css">
+</head>
+<body>
+  <div class="backdrop" aria-hidden="true"></div>
+
+  <!-- One row: navigation, address bar, tabs, new tab, menu, window controls.
+       Empty space in the tab area drags the window. -->
+  <header class="bar">
+    <nav class="nav">
+      <button class="icon-btn" id="back" title="Back (Alt+Left)" aria-label="Back">
+        <svg viewBox="0 0 16 16"><path d="M13 8H3.5M7.5 4L3.5 8l4 4"/></svg>
+      </button>
+      <button class="icon-btn" id="forward" title="Forward (Alt+Right)" aria-label="Forward">
+        <svg viewBox="0 0 16 16"><path d="M3 8h9.5M8.5 4l4 4-4 4"/></svg>
+      </button>
+      <button class="icon-btn" id="reload" title="Reload (F5)" aria-label="Reload">
+        <svg viewBox="0 0 16 16" class="ico-reload"><path d="M12.6 8a4.6 4.6 0 1 1-1.35-3.25"/><path d="M11.6 2.6v2.5H9.1"/></svg>
+        <svg viewBox="0 0 16 16" class="ico-stop"><path d="M4.75 4.75l6.5 6.5M11.25 4.75l-6.5 6.5"/></svg>
+      </button>
+    </nav>
+
+    <form class="omnibox" id="omnibox" autocomplete="off">
+      <span class="omni-icon" aria-hidden="true">
+        <svg viewBox="0 0 16 16" class="ico-globe"><circle cx="8" cy="8" r="5.6"/><path d="M2.6 8h10.8M8 2.4c1.6 1.6 2.3 3.6 2.3 5.6S9.6 12 8 13.6M8 2.4C6.4 4 5.7 6 5.7 8s.7 4 2.3 5.6"/></svg>
+        <svg viewBox="0 0 16 16" class="ico-search"><circle cx="7.2" cy="7.2" r="4.2"/><path d="M10.4 10.4l3 3"/></svg>
+      </span>
+      <input id="address" type="text" spellcheck="false"
+             placeholder="Search Google or enter an address" aria-label="Address and search bar">
+      <span class="omni-display" id="addressDisplay" aria-hidden="true"></span>
+    </form>
+
+    <div class="tab-area">
+      <div class="tabs" id="tabs" role="tablist"></div>
+      <div class="drag-space"></div>
+    </div>
+
+    <button class="icon-btn" id="newTab" title="New tab (Ctrl+T)" aria-label="New tab">
+      <svg viewBox="0 0 16 16"><path d="M8 3.25v9.5M3.25 8h9.5"/></svg>
+    </button>
+    <button class="icon-btn" id="menu" title="Menu" aria-label="Menu">
+      <svg viewBox="0 0 16 16"><path d="M3.5 6h9M3.5 10.5h5.5"/></svg>
+    </button>
+
+    <div class="window-controls">
+      <button class="icon-btn win-btn" id="winMin" title="Minimize" aria-label="Minimize">
+        <svg viewBox="0 0 16 16"><path d="M4 8.5h8"/></svg>
+      </button>
+      <button class="icon-btn win-btn" id="winMax" title="Maximize" aria-label="Maximize">
+        <svg viewBox="0 0 16 16" class="ico-max"><rect x="4" y="4" width="8" height="8" rx="2"/></svg>
+        <svg viewBox="0 0 16 16" class="ico-restore"><rect x="3.5" y="5.5" width="7" height="7" rx="1.8"/><path d="M6 3.5h4.7a1.8 1.8 0 0 1 1.8 1.8V10"/></svg>
+      </button>
+      <button class="icon-btn win-btn win-close" id="winClose" title="Close" aria-label="Close">
+        <svg viewBox="0 0 16 16"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <script src="app.js"></script>
+</body>
+</html>
